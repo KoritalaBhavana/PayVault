@@ -27,7 +27,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String path = request.getRequestURI();
         return "/api/transactions/test".equals(path)
                 || ("GET".equals(request.getMethod())
-                        && "/actuator/health".equals(path));
+                        && ("/actuator/health".equals(path)
+                                || "/v3/api-docs".equals(path)
+                                || path.startsWith("/v3/api-docs/")));
     }
 
     @Override

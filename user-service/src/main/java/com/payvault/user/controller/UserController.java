@@ -22,10 +22,13 @@ import com.payvault.user.dto.UserProfileUpdateRequest;
 import com.payvault.user.security.UserPrincipal;
 import com.payvault.user.service.UserProfileService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/users")
+@SecurityRequirement(name = "bearerAuth")
 public class UserController {
 
     private final UserProfileService userProfileService;
@@ -35,6 +38,7 @@ public class UserController {
     }
 
     @GetMapping("/test")
+    @Operation(security = {})
     public String test() {
         return "User Service is working through API Gateway!";
     }

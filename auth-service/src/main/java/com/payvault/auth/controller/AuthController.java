@@ -9,6 +9,8 @@ import com.payvault.auth.service.AuthService;
 import com.payvault.auth.service.JwtService;
 import com.payvault.auth.service.RateLimitService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -23,6 +25,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
+@SecurityRequirement(name = "bearerAuth")
 public class AuthController {
 
     private final AuthService authService;
@@ -43,11 +46,13 @@ public class AuthController {
     }
 
     @GetMapping("/test")
+    @Operation(security = {})
     public String test() {
         return "Auth Service is working through API Gateway!";
     }
 
     @PostMapping("/signup")
+    @Operation(security = {})
     public ResponseEntity<String> signup(
             @Valid @RequestBody SignupRequest request) {
 
@@ -83,6 +88,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
+    @Operation(security = {})
     public ResponseEntity<?> login(
             @RequestBody LoginRequest request) {
 

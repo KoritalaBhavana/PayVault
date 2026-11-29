@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 
 import java.time.Instant;
 import java.util.Date;
@@ -32,6 +33,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -69,7 +71,38 @@ class ApiGatewayApplicationTests {
 				"spring.cloud.gateway.server.webmvc.routes[3].uri"))
 				.isEqualTo("lb://TRANSACTION-SERVICE");
 		assertThat(environment.getProperty(
+				"spring.cloud.gateway.server.webmvc.routes[4].filters[0]"))
+				.isEqualTo("SetPath=/v3/api-docs");
+		assertThat(environment.getProperty("springdoc.swagger-ui.urls[0].url"))
+				.isEqualTo("/v3/api-docs/auth-service");
+		assertThat(environment.getProperty("springdoc.swagger-ui.urls[3].url"))
+				.isEqualTo("/v3/api-docs/transaction-service");
+		assertThat(environment.getProperty(
 				"eureka.client.fetch-registry", Boolean.class)).isTrue();
+	}
+
+	@Test
+	void rootRedirectsToSwaggerUiWithoutAuthentication() throws Exception {
+		mockMvc.perform(get("/"))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/swagger-ui.html"));
+
+		mockMvc.perform(get("/swagger-ui/index.html"))
+				.andExpect(status().isOk());
+	}
+
+	@Test
+	void swaggerConfigurationListsAllFourServiceSpecs() throws Exception {
+		mockMvc.perform(get("/v3/api-docs/swagger-config"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.urls.length()").value(4))
+				.andExpect(jsonPath("$.urls[0].url")
+						.value("/v3/api-docs/auth-service"))
+				.andExpect(jsonPath("$.urls[*].url", containsInAnyOrder(
+						"/v3/api-docs/auth-service",
+						"/v3/api-docs/user-service",
+						"/v3/api-docs/wallet-service",
+						"/v3/api-docs/transaction-service")));
 	}
 
 	@Test

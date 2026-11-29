@@ -6,6 +6,8 @@ import com.payvault.transactionservice.exception.ForbiddenException;
 import com.payvault.transactionservice.service.TransactionService;
 import com.payvault.transactionservice.service.TransferService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,6 +17,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/transactions")
+@SecurityRequirement(name = "bearerAuth")
 public class TransactionController {
 
     private final TransactionService transactionService;
@@ -29,6 +32,7 @@ public class TransactionController {
     }
 
     @GetMapping("/test")
+    @Operation(security = {})
     public String test() {
         return "Transaction Service is working through API Gateway!";
     }

@@ -4,6 +4,8 @@ import com.payvault.wallet.entity.Wallet;
 import com.payvault.wallet.exception.ForbiddenException;
 import com.payvault.wallet.service.WalletService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -12,6 +14,7 @@ import java.math.BigDecimal;
 
 @RestController
 @RequestMapping("/api/wallet")
+@SecurityRequirement(name = "bearerAuth")
 public class WalletController {
 
     private final WalletService walletService;
@@ -21,6 +24,7 @@ public class WalletController {
     }
 
     @GetMapping("/test")
+    @Operation(security = {})
     public String test() {
         return "Wallet Service is working through API Gateway!";
     }

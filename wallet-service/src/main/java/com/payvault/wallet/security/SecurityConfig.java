@@ -57,6 +57,12 @@ public class SecurityConfig {
                                 "/actuator/health"
                         ).permitAll()
 
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/v3/api-docs",
+                                "/v3/api-docs/**"
+                        ).permitAll()
+
                         // Called only by Transaction Service on the service port.
                         // The API Gateway denies this path to browsers.
                         .requestMatchers(

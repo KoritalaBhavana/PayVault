@@ -1,0 +1,13 @@
+package com.payvault.gateway.controller;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+
+@Controller
+public class SwaggerRootController {
+
+    @GetMapping("/")
+    public String redirectRootToSwaggerUi() {
+        return "redirect:/swagger-ui.html";
+    }
+}
