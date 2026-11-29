@@ -39,6 +39,7 @@ class TransactionServiceApplicationTests {
 				.andExpect(jsonPath(
 						"$.components.securitySchemes.bearerAuth.scheme")
 						.value("bearer"))
+				.andExpect(jsonPath("$.servers[0].url").value("/"))
 				.andExpect(jsonPath(
 						"$.paths['/api/transactions/sent/{userId}'].get.security[0].bearerAuth")
 						.exists());

@@ -25,8 +25,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
+        String path = request.getRequestURI();
         return "GET".equals(request.getMethod())
-                && "/actuator/health".equals(request.getRequestURI());
+                && ("/actuator/health".equals(path)
+                        || "/v3/api-docs".equals(path)
+                        || path.startsWith("/v3/api-docs/"));
     }
 
     @Override

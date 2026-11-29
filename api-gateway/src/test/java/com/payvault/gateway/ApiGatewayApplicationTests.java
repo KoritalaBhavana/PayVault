@@ -73,6 +73,15 @@ class ApiGatewayApplicationTests {
 		assertThat(environment.getProperty(
 				"spring.cloud.gateway.server.webmvc.routes[4].filters[0]"))
 				.isEqualTo("SetPath=/v3/api-docs");
+		assertThat(environment.getProperty(
+				"spring.cloud.gateway.server.webmvc.routes[5].filters[0]"))
+				.isEqualTo("SetPath=/v3/api-docs");
+		assertThat(environment.getProperty(
+				"spring.cloud.gateway.server.webmvc.routes[6].filters[0]"))
+				.isEqualTo("SetPath=/v3/api-docs");
+		assertThat(environment.getProperty(
+				"spring.cloud.gateway.server.webmvc.routes[7].filters[0]"))
+				.isEqualTo("SetPath=/v3/api-docs");
 		assertThat(environment.getProperty("springdoc.swagger-ui.urls[0].url"))
 				.isEqualTo("/v3/api-docs/auth-service");
 		assertThat(environment.getProperty("springdoc.swagger-ui.urls[3].url"))
@@ -103,6 +112,37 @@ class ApiGatewayApplicationTests {
 						"/v3/api-docs/user-service",
 						"/v3/api-docs/wallet-service",
 						"/v3/api-docs/transaction-service")));
+	}
+
+	@Test
+	void serviceOpenApiRoutesDoNotRequireJwt() {
+		assertUnauthenticatedOpenApiRouteReachesService(
+				"/v3/api-docs/auth-service", "AUTH-SERVICE");
+		assertUnauthenticatedOpenApiRouteReachesService(
+				"/v3/api-docs/user-service", "USER-SERVICE");
+		assertUnauthenticatedOpenApiRouteReachesService(
+				"/v3/api-docs/wallet-service", "WALLET-SERVICE");
+		assertUnauthenticatedOpenApiRouteReachesService(
+				"/v3/api-docs/transaction-service", "TRANSACTION-SERVICE");
+	}
+
+	@Test
+	void invalidBearerTokenDoesNotBlockPublicOpenApiRoute() {
+		assertThatThrownBy(() -> mockMvc.perform(
+						get("/v3/api-docs/auth-service")
+								.header("Authorization", "Bearer invalid.token.value")))
+				.hasRootCauseInstanceOf(HttpServerErrorException.class)
+				.hasRootCauseMessage(
+						"503 Unable to find instance for AUTH-SERVICE");
+	}
+
+	private void assertUnauthenticatedOpenApiRouteReachesService(
+			String path,
+			String serviceName) {
+		assertThatThrownBy(() -> mockMvc.perform(get(path)))
+				.hasRootCauseInstanceOf(HttpServerErrorException.class)
+				.hasRootCauseMessage(
+						"503 Unable to find instance for " + serviceName);
 	}
 
 	@Test
