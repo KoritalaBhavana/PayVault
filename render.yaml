@@ -1,0 +1,172 @@
+# Free web services cannot receive private-network traffic. Eureka advertises
+# their HTTPS public hosts so gateway and Feign calls continue to use discovery.
+# The existing Render Postgres database is intentionally not declared here.
+# Set each EUREKA_SERVER_URL to the HTTPS Eureka URL with URL-encoded Basic-auth credentials.
+services:
+  - type: web
+    name: payvault-eureka-server
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerContext: .
+    dockerfilePath: ./eureka-server/Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: render
+      - key: EUREKA_USERNAME
+        value: payvault-eureka-client
+      - key: EUREKA_PASSWORD
+        sync: false
+      - key: EUREKA_INSTANCE_SECURE_PORT_ENABLED
+        value: "true"
+      - key: EUREKA_INSTANCE_SECURE_PORT
+        value: "443"
+      - key: EUREKA_INSTANCE_NON_SECURE_PORT_ENABLED
+        value: "false"
+
+  - type: web
+    name: payvault-auth-service
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerContext: .
+    dockerfilePath: ./auth-service/Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: render
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        value: payvault_user
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: EUREKA_SERVER_URL
+        sync: false
+      - key: EUREKA_INSTANCE_SECURE_PORT_ENABLED
+        value: "true"
+      - key: EUREKA_INSTANCE_SECURE_PORT
+        value: "443"
+      - key: EUREKA_INSTANCE_NON_SECURE_PORT_ENABLED
+        value: "false"
+      - key: PAYVAULT_JWT_SECRET
+        sync: false
+      - key: PAYVAULT_INTERNAL_TOKEN
+        sync: false
+      - key: PAYVAULT_ADMIN_EMAILS
+        sync: false
+
+  - type: web
+    name: payvault-user-service
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerContext: .
+    dockerfilePath: ./user-service/Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: render
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        value: payvault_user
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: EUREKA_SERVER_URL
+        sync: false
+      - key: EUREKA_INSTANCE_SECURE_PORT_ENABLED
+        value: "true"
+      - key: EUREKA_INSTANCE_SECURE_PORT
+        value: "443"
+      - key: EUREKA_INSTANCE_NON_SECURE_PORT_ENABLED
+        value: "false"
+      - key: PAYVAULT_JWT_SECRET
+        sync: false
+      - key: PAYVAULT_INTERNAL_TOKEN
+        sync: false
+      - key: PAYVAULT_ADMIN_EMAILS
+        sync: false
+
+  - type: web
+    name: payvault-wallet-service
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerContext: .
+    dockerfilePath: ./wallet-service/Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: render
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        value: payvault_user
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: EUREKA_SERVER_URL
+        sync: false
+      - key: EUREKA_INSTANCE_SECURE_PORT_ENABLED
+        value: "true"
+      - key: EUREKA_INSTANCE_SECURE_PORT
+        value: "443"
+      - key: EUREKA_INSTANCE_NON_SECURE_PORT_ENABLED
+        value: "false"
+      - key: PAYVAULT_JWT_SECRET
+        sync: false
+      - key: PAYVAULT_INTERNAL_TOKEN
+        sync: false
+
+  - type: web
+    name: payvault-transaction-service
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerContext: .
+    dockerfilePath: ./transaction-service/Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: render
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        value: payvault_user
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: EUREKA_SERVER_URL
+        sync: false
+      - key: EUREKA_INSTANCE_SECURE_PORT_ENABLED
+        value: "true"
+      - key: EUREKA_INSTANCE_SECURE_PORT
+        value: "443"
+      - key: EUREKA_INSTANCE_NON_SECURE_PORT_ENABLED
+        value: "false"
+      - key: PAYVAULT_JWT_SECRET
+        sync: false
+      - key: PAYVAULT_INTERNAL_TOKEN
+        sync: false
+
+  - type: web
+    name: payvault-api-gateway
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerContext: .
+    dockerfilePath: ./api-gateway/Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: render
+      - key: EUREKA_SERVER_URL
+        sync: false
+      - key: EUREKA_INSTANCE_SECURE_PORT_ENABLED
+        value: "true"
+      - key: EUREKA_INSTANCE_SECURE_PORT
+        value: "443"
+      - key: EUREKA_INSTANCE_NON_SECURE_PORT_ENABLED
+        value: "false"
+      - key: PAYVAULT_JWT_SECRET
+        sync: false

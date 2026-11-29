@@ -1,0 +1,13 @@
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+**/target
+**/build
+**/.idea
+**/.vscode
+**/*.iml
+**/*.log
+**/.mvn/wrapper/maven-wrapper.jar
+docker-compose.override.yml
