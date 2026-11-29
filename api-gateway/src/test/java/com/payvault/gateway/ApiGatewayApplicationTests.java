@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.time.Instant;
 import java.util.Date;
 
+import jakarta.servlet.DispatcherType;
 import javax.crypto.SecretKey;
 
 import io.jsonwebtoken.Jwts;
@@ -189,6 +190,21 @@ class ApiGatewayApplicationTests {
 				.andExpect(status().isUnauthorized());
 		mockMvc.perform(get("/gateway-test/protected")
 						.header("Authorization", "Bearer " + expiredJwt()))
+				.andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void errorDispatchIsPermittedButNormalProtectedRequestsStillRequireJwt()
+			throws Exception {
+		mockMvc.perform(get("/gateway-test/protected")
+						.with(request -> {
+							request.setDispatcherType(DispatcherType.ERROR);
+							return request;
+						}))
+				.andExpect(status().isOk())
+				.andExpect(content().string("authenticated"));
+
+		mockMvc.perform(get("/gateway-test/protected"))
 				.andExpect(status().isUnauthorized());
 	}
 
